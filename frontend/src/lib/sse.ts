@@ -30,7 +30,7 @@ export interface StreamHandlers {
  * Supports POST JSON body, custom headers, and AbortController cancellation.
  */
 export async function streamChat(
-  params: { question: string; mode: "agent" | "rag" },
+  params: { question: string; session_id: string; mode: "agent" | "rag" },
   handlers: StreamHandlers,
   signal: AbortSignal
 ): Promise<void> {

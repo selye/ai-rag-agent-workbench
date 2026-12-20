@@ -21,6 +21,7 @@ AGENT_SYSTEM_PROMPT = (
 
 async def run_agent_stream(
     question: str,
+    history: list[dict[str, Any]] | None = None,
     max_steps: int = 4,
 ) -> AsyncGenerator[tuple[str, Any], None]:
     """
@@ -32,6 +33,7 @@ async def run_agent_stream(
     client = get_llm_client()
     messages: list[dict[str, Any]] = [
         {"role": "system", "content": AGENT_SYSTEM_PROMPT},
+        *(history or []),
         {"role": "user", "content": question},
     ]
 

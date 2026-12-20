@@ -22,6 +22,7 @@ def get_llm_client() -> AsyncOpenAI:
 async def stream_rag_answer(
     question: str,
     sources: list[dict[str, Any]],
+    history: list[dict[str, Any]] | None = None,
 ) -> AsyncGenerator[str, None]:
     client = get_llm_client()
 
@@ -49,6 +50,7 @@ async def stream_rag_answer(
         model=settings.deepseek_model,
         messages=[
             {"role": "system", "content": system_prompt},
+            *(history or []),
             {"role": "user", "content": user_prompt},
         ],
         temperature=0.2,

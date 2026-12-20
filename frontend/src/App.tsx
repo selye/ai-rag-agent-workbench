@@ -29,6 +29,7 @@ export default function App() {
   const [uploading, setUploading] = useState(false);
   const [uploadMsg, setUploadMsg] = useState("");
   const [mode, setMode] = useState<"agent" | "rag">("agent");
+  const [sessionId, setSessionId] = useState<string>(() => `sess-${Date.now()}`);
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<Message[]>([]);
   const [isStreaming, setIsStreaming] = useState(false);
@@ -120,7 +121,7 @@ export default function App() {
 
     try {
       await streamChat(
-        { question, mode },
+        { question, session_id: sessionId, mode },
         {
           onStep: (s) => patchAssistant((m) => ({ ...m, stepText: s.message })),
           onToolCall: (tc) =>
@@ -245,7 +246,20 @@ export default function App() {
               纯 RAG 模式（直连检索）
             </button>
           </div>
-          <span className="status-tag">min_score ≥ 0.15 · SSE 流式</span>
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+            <span className="status-tag">SQLite 多轮记忆 · min_score ≥ 0.15</span>
+            <button
+              className="demo-btn"
+              style={{ padding: "4px 10px" }}
+              disabled={isStreaming}
+              onClick={() => {
+                setSessionId(`sess-${Date.now()}`);
+                setMessages([]);
+              }}
+            >
+              + 新建会话
+            </button>
+          </div>
         </header>
 
         <div className="chat-scroll">
