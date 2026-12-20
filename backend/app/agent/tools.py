@@ -55,6 +55,27 @@ TOOL_SCHEMAS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "calculate_leave_payout",
+            "description": "计算未休年假折现金额，公式：月薪 / 21.75 * 2 * 未休天数",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "monthly_salary": {
+                        "type": "number",
+                        "description": "税前月薪收入",
+                    },
+                    "unused_days": {
+                        "type": "number",
+                        "description": "年假未休天数",
+                    },
+                },
+                "required": ["monthly_salary", "unused_days"],
+            },
+        },
+    }
 ]
 
 
@@ -104,6 +125,20 @@ def execute_tool(name: str, arguments: dict[str, Any]) -> tuple[dict[str, Any], 
                 "days": days,
                 "meal_total": meal_total,
                 "grand_total": hotel_total + meal_total,
+            },
+            [],
+        )
+    if name == "calculate_leave_payout":
+        monthly_salary = max(0.0, float(arguments.get("monthly_salary", 0)))
+        unused_days = max(0.0, float(arguments.get("unused_days", 0)))
+        daily_salary = round(monthly_salary / 21.75, 2)
+        payout = round(monthly_salary / 21.75 * 2 * unused_days, 2)
+        return(
+             {
+                "monthly_salary": monthly_salary,
+                "unused_days": unused_days,
+                "daily_salary": daily_salary,
+                "payout_total": payout,
             },
             [],
         )
